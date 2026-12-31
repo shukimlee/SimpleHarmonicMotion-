@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>简谐运动方程物理游戏</title>
+<style>
+*{box-sizing:border-box}
+body{
+  font-family:"Microsoft YaHei",Arial;
+  background:linear-gradient(135deg,#dceeff,#eee5ff);
+  color:#20304a;
+  padding:20px;
+}
+.game{
+  max-width:850px;
+  margin:auto;
+  background:white;
+  padding:25px;
+  border-radius:20px;
+  box-shadow:0 10px 30px #0002;
+}
+h1{text-align:center;color:#3157a4}
+.sub{text-align:center;color:#68758b}
+.top{
+  display:flex;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  background:#f2f6ff;
+  padding:12px;
+  border-radius:12px;
+  margin:20px 0;
+}
+.progress{
+  height:10px;
+  background:#e8edf7;
+  border-radius:10px;
+  overflow:hidden;
+}
+.bar{
+  height:100%;
+  background:#4778dc;
+  width:0;
+}
+.question{
+  font-size:20px;
+  font-weight:bold;
+  line-height:1.7;
+  margin:25px 0;
+}
+.formula{
+  text-align:center;
+  font-size:25px;
+  background:#f3f6ff;
+  padding:18px;
+  border-radius:12px;
+  margin-bottom:20px;
+}
+.options{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+button{
+  font-size:16px;
+  padding:14px;
+  border:0;
+  border-radius:12px;
+  cursor:pointer;
+}
+.option{
+  background:#edf2fc;
+  text-align:left;
+}
+.option:hover:not(:disabled){
+  background:#dce8ff;
+}
+.option:disabled{cursor:default}
+.correct{
+  background:#d8f5df!important;
+  color:#17663b;
+}
+.wrong{
+  background:#ffe0e0!important;
+  color:#a22;
+}
+.feedback{
+  padding:15px;
+  margin-top:20px;
+  border-radius:12px;
+  min-height:50px;
+  line-height:1.6;
+  background:#f4f5f8;
+}
+.good{background:#e5f8e9;color:green}
+.bad{background:#fff0f0;color:#a22}
+.primary{
+  background:#416fd0;
+  color:white;
+  min-width:140px;
+}
+.secondary{
+  background:#e9edf5;
+  color:#34445e;
+}
+.actions{
+  display:flex;
+  justify-content:center;
+  gap:12px;
+  margin-top:20px;
+}
+.result{text-align:center;padding:25px}
+.bigscore{
+  font-size:40px;
+  color:#416fd0;
+  font-weight:bold;
+}
+@media(max-width:600px){
+  .options{grid-template-columns:1fr}
+  .game{padding:18px}
+}
+</style>
+</head>
+
+<body>
+<div class="game">
+
+<h1>🎵 简谐运动方程</h1>
+<div class="sub">
+物理基础知识闯关 · 不限回答时间
+</div>
+
+<div class="top">
+<span id="progressText">第1 / 10题</span>
+<span id="scoreText">得分：0</span>
+<span>🔊 答对播放音效</span>
+</div>
+
+<div class="progress">
+<div class="bar" id="bar"></div>
+</div>
+
+<div id="quiz">
+
+<div class="question" id="question"></div>
+<div class="formula" id="formula"></div>
+
+<div class="options" id="options"></div>
+
+<div class="feedback" id="feedback">
+请选择正确答案。
+</div>
+
+<div class="actions">
+<button class="primary" id="nextBtn" disabled>
+下一题
+</button>
+
+<button class="secondary" id="soundBtn">
+🔊 音效：开启
+</button>
+</div>
+
+</div>
+
+<div id="result" class="result" style="display:none"></div>
+
+</div>
+
+<script>
+
+const questions=[
+
+{
+q:"1. 简谐运动的位移方程通常写成哪一种形式？",
+f:"x = A cos(ωt + φ)",
+o:[
+"x = A cos(ωt + φ)",
+"x = vt",
+"x = at²",
+"x = Aωt"
+],
+a:0,
+e:"简谐运动可以用 x = A cos(ωt + φ) 描述。"
+},
+
+{
+q:"2. 方程中的 A 代表什么？",
+f:"x = A cos(ωt + φ)",
+o:["周期","振幅","频率","初相位"],
+a:1,
+e:"A 表示振幅，即最大位移的大小。"
+},
+
+{
+q:"3. 方程中的 ω 代表什么？",
+f:"x = A cos(ωt + φ)",
+o:["角频率","振幅","时间","位移"],
+a:0,
+e:"ω 表示角频率，单位为 rad/s。"
+},
+
+{
+q:"4. 角频率与周期的关系是什么？",
+f:"ω = 2π / T",
+o:[
+"ω = T / 2π",
+"ω = 2πT",
+"ω = 2π / T",
+"ω = 1 / T"
+],
+a:2,
+e:"角频率 ω = 2π/T。"
+},
+
+{
+q:"5. 方程中的 φ 代表什么？",
+f:"x = A cos(ωt + φ)",
+o:["初相位","振幅","周期","速度"],
+a:0,
+e:"φ 表示初相位，决定初始振动状态。"
+},
+
+{
+q:"6. 当 t = 0 时，位移是多少？",
+f:"x = A cos(ωt + φ)",
+o:[
+"A sinφ",
+"A cosφ",
+"Aω",
+"0"
+],
+a:1,
+e:"代入 t = 0，得到 x = A cosφ。"
+},
+
+{
+q:"7. 若振幅 A = 0.10 m，最大位移是多少？",
+f:"A = 0.10 m",
+o:[
+"0.05 m",
+"0.10 m",
+"0.20 m",
+"1.0 m"
+],
+a:1,
+e:"最大位移的大小等于振幅，即 0.10 m。"
+},
+
+{
+q:"8. 若周期 T = 2 s，角频率是多少？",
+f:"ω = 2π / T",
+o:[
+"π rad/s",
+"2π rad/s",
+"4π rad/s",
+"0.5π rad/s"
+],
+a:0,
+e:"ω = 2π/2 = π rad/s。"
+},
+
+{
+q:"9. 简谐运动的位移—时间图像是什么形状？",
+f:"x-t 图像",
+o:[
+"直线",
+"抛物线",
+"正弦或余弦曲线",
+"双曲线"
+],
+a:2,
+e:"简谐运动的位移随时间按正弦或余弦规律变化。"
+},
+
+{
+q:"10. 若 x = A cos(ωt)，在 t = 0 时物体位于哪里？",
+f:"x = A cos(ωt)",
+o:[
+"平衡位置",
+"正向最大位移处",
+"负向最大位移处",
+"无法判断"
+],
+a:1,
+e:"t = 0 时，x = A cos0 = A，物体位于正向最大位移处。"
+}
+
+];
+
+let index=0;
+let score=0;
+let locked=false;
+let soundOn=true;
+let audioCtx=null;
+
+function playCorrect(){
+
+if(!soundOn)return;
+
+try{
+
+const Ctx=window.AudioContext||
+window.webkitAudioContext;
+
+if(!Ctx)return;
+
+if(!audioCtx)audioCtx=new Ctx();
+
+if(audioCtx.state==="suspended"){
+audioCtx.resume();
+}
+
+const now=audioCtx.currentTime;
+
+[523.25,659.25,783.99].forEach((freq,i)=>{
+
+const osc=audioCtx.createOscillator();
+const gain=audioCtx.createGain();
+
+osc.type="sine";
+osc.frequency.value=freq;
+
+gain.gain.setValueAtTime(0.0001,now+i*0.12);
+
+gain.gain.exponentialRampToValueAtTime(
+0.22,now+i*0.12+0.02
+);
+
+gain.gain.exponentialRampToValueAtTime(
+0.0001,now+i*0.12+0.28
+);
+
+osc.connect(gain);
+gain.connect(audioCtx.destination);
+
+osc.start(now+i*0.12);
+osc.stop(now+i*0.12+0.3);
+
+});
+
+}catch(err){}
+
+}
+
+function render(){
+
+locked=false;
+
+const q=questions[index];
+
+document.getElementById("progressText").textContent=
+`第 ${index+1} / ${questions.length} 题`;
+
+document.getElementById("scoreText").textContent=
+`得分：${score}`;
+
+document.getElementById("bar").style.width=
+`${index/questions.length*100}%`;
+
+document.getElementById("question").textContent=q.q;
+
+document.getElementById("formula").textContent=q.f;
+
+document.getElementById("feedback").className="feedback";
+document.getElementById("feedback").textContent=
+"请选择正确答案。";
+
+document.getElementById("nextBtn").disabled=true;
+
+document.getElementById("nextBtn").textContent=
+index===questions.length-1?"查看成绩":"下一题";
+
+const box=document.getElementById("options");
+box.innerHTML="";
+
+q.o.forEach((choice,i)=>{
+
+const b=document.createElement("button");
+
+b.className="option";
+b.textContent=String.fromCharCode(65+i)+". "+choice;
+
+b.onclick=()=>choose(i);
+
+box.appendChild(b);
+
+});
+
+}
+
+function choose(i){
+
+if(locked)return;
+
+locked=true;
+
+const q=questions[index];
+
+const buttons=[
+...document.getElementById("options").children
+];
+
+buttons.forEach((b,n)=>{
+
+b.disabled=true;
+
+if(n===q.a)b.classList.add("correct");
+
+else if(n===i)b.classList.add("wrong");
+
+});
+
+const fb=document.getElementById("feedback");
+
+if(i===q.a){
+
+score+=10;
+
+fb.className="feedback good";
+
+fb.textContent="✓ 回答正确！"+q.e;
+
+playCorrect();
+
+}else{
+
+fb.className="feedback bad";
+
+fb.textContent=
+"✗ 正确答案是 "+
+String.fromCharCode(65+q.a)+"。"+q.e;
+
+}
+
+document.getElementById("scoreText").textContent=
+`得分：${score}`;
+
+document.getElementById("nextBtn").disabled=false;
+
+}
+
+function finish(){
+
+document.getElementById("quiz").style.display="none";
+
+document.getElementById("bar").style.width="100%";
+
+const result=document.getElementById("result");
+
+result.style.display="block";
+
+let remark="继续加油！建议复习简谐运动方程。";
+
+if(score===100){
+remark="太棒了！全部答对！";
+}
+else if(score>=70){
+remark="做得不错！继续努力！";
+}
+
+result.innerHTML=`
+<h2>🎉 闯关完成！</h2>
+<div class="bigscore">${score} / 100 分</div>
+<p>${remark}</p>
+<button class="primary" id="restart">
+重新挑战
+</button>
+`;
+
+document.getElementById("restart").onclick=restart;
+
+}
+
+function restart(){
+
+index=0;
+score=0;
+
+document.getElementById("quiz").style.display="block";
+document.getElementById("result").style.display="none";
+
+render();
+
+}
+
+document.getElementById("nextBtn").onclick=()=>{
+
+if(index<questions.length-1){
+
+index++;
+render();
+
+}else{
+
+finish();
+
+}
+
+};
+
+document.getElementById("soundBtn").onclick=()=>{
+
+soundOn=!soundOn;
+
+document.getElementById("soundBtn").textContent=
+soundOn?"🔊 音效：开启":"🔇 音效：关闭";
+
+};
+
+render();
+
+</script>
+
+</body>
+</html>
